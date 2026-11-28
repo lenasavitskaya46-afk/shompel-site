@@ -1,1 +1,24 @@
-document.addEventListener('DOMContentLoaded',()=>{const year=document.getElementById('year');if(year)year.textContent=new Date().getFullYear();const menu=document.querySelector('.mobile-menu');const nav=document.querySelector('.main-nav');if(menu&&nav)menu.addEventListener('click',()=>nav.classList.toggle('open'));const cfg=window.SHOMPEL_LINKS||{};for(const [key,ids] of Object.entries({leetify:['leetifyLink','leetifyExternal'],csstats:['csstatsLink','csstatsExternal']})){if(cfg[key])ids.forEach(id=>{const el=document.getElementById(id);if(el)el.href=cfg[key]})}});
+document.addEventListener('DOMContentLoaded', () => {
+  const year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('.nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      nav.classList.toggle('open', !open);
+    });
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }));
+  }
+  if ('IntersectionObserver' in window) {
+    const items = document.querySelectorAll('.quick-card, .platform-card, .feature-card, .setup-card, .stat-card, .info-card');
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+    }), { threshold: 0.08 });
+    items.forEach(item => { item.classList.add('reveal'); observer.observe(item); });
+  }
+});
