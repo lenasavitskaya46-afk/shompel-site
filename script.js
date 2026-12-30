@@ -64,6 +64,61 @@ fetch('leetify.json')
   })
   .catch(() => {});
 
+// помощники и таблица матчей: главная и страница FACEIT
+const matchTools = (() => {
+  const add = (parent, tag, text, className) => {
+    const el = parent.appendChild(document.createElement(tag));
+    if (text !== undefined) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  };
+  const tone = (value, good, bad = good) => value == null ? '' : value >= good ? 'good' : value < bad ? 'bad' : '';
+  const fixed = (value, digits) => value == null ? '—' : value.toFixed(digits);
+  const title = map => map ? map[0].toUpperCase() + map.slice(1) : '—';
+  return { add, tone, fixed, title };
+})();
+
+function fillMatches(section, data, count) {
+  const { add, tone, fixed, title } = matchTools;
+  const matches = data.matches;
+  const elo = Object.fromEntries((data.history || []).map(p => [p.id, p.elo]));
+  const table = section;
+  matches.slice(0, count).forEach((m, i) => {
+    const row = add(table.querySelector('tbody'), 'tr', undefined, m.win ? 'win' : 'loss');
+    const date = m.finished ? new Date(m.finished) : null;
+    add(row, 'td', date ? date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+
+    // свой счёт слева: при победе больший, при поражении меньший
+    const rounds = String(m.score || '').split('/').map(Number).sort((a, b) => m.win ? b - a : a - b);
+    const result = add(row, 'td', undefined, m.win ? 'good' : 'bad');
+    add(result, 'span', m.win ? 'В' : 'П', 'badge ' + (m.win ? 'good' : 'bad'));
+    const link = add(result, 'a', rounds.length === 2 ? rounds.join(' : ') : '—');
+    link.href = 'https://www.faceit.com/ru/cs2/room/' + encodeURIComponent(m.id);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+
+    const cell = add(row, 'td', elo[m.id] ?? '—');
+    const before = matches[i + 1] && elo[matches[i + 1].id];
+    if (elo[m.id] != null && before != null) {
+      const delta = elo[m.id] - before;
+      add(cell, 'span', (delta >= 0 ? '↑ ' : '↓ ') + Math.abs(delta), 'delta ' + (delta >= 0 ? 'good' : 'bad'));
+    }
+
+    const score = add(row, 'td');
+    const colour = tone(m.kd, 1);
+    add(score, 'span', m.kills ?? '—', colour);
+    add(score, 'span', ' / ');
+    add(score, 'span', m.deaths ?? '—', colour);
+    add(score, 'span', ' / ' + (m.assists ?? '—'));
+
+    add(row, 'td', fixed(m.kd, 2), colour);
+    add(row, 'td', fixed(m.kr, 2), tone(m.kr, 0.7));
+    add(row, 'td', fixed(m.adr, 1), tone(m.adr, 80, 75));
+    add(row, 'td', m.hs == null ? '—' : m.hs + '%');
+    add(row, 'td', title(m.map));
+  });
+}
+
 fetch('faceit.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(data => {
@@ -107,25 +162,12 @@ fetch('faceit.json', { cache: 'no-cache' })
     }
     const section = document.getElementById('faceit-matches');
     if (!section || !data.matches.length) return;
-    const list = section.querySelector('.match-list');
-    const show = value => value ?? '—';
-    data.matches.forEach((m, index) => {
-      const row = document.createElement('a');
-      row.className = 'match-row ' + (m.win ? 'win' : 'loss');
-      row.hidden = index >= 10;
-      row.href = 'https://www.faceit.com/ru/cs2/room/' + encodeURIComponent(m.id);
-      row.target = '_blank';
-      row.rel = 'noopener noreferrer';
-      const date = m.finished ? new Date(m.finished).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : '—';
-      [m.win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ', m.map, show(m.score), [m.kills, m.deaths, m.assists].map(show).join(' / '), 'K/D ' + show(m.kd), date]
-        .forEach(text => row.appendChild(document.createElement('span')).textContent = text);
-      list.appendChild(row);
-    });
     // сначала 10 матчей, кнопка раскрывает ещё по 10 и сворачивает обратно
     const more = section.querySelector('.match-more');
     let shown = 10;
     const update = () => {
-      [...list.children].forEach((row, index) => { row.hidden = index >= shown; });
+      section.querySelector('tbody').replaceChildren();
+      fillMatches(section, data, shown);
       more.textContent = shown < data.matches.length ? 'ПОКАЗАТЬ ЕЩЁ 10' : 'СВЕРНУТЬ';
     };
     more.hidden = data.matches.length <= 10;

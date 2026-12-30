@@ -12,13 +12,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--orange2);outline-of
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .crosshair-code{font-family:var(--mono);overflow-wrap:anywhere}button.btn{cursor:pointer}
 
-/* матчи FACEIT */
-.match-list{display:grid;gap:8px}
-.match-row{display:grid;grid-template-columns:1.1fr 1.2fr 1fr 1fr .8fr .5fr;gap:12px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-left:3px solid #697174;background:var(--panel);font:10px var(--mono);text-transform:uppercase}
-.match-row.win{border-left-color:var(--orange)}.match-row.win span:first-child{color:var(--orange2)}
-.match-row:hover{border-color:#86452b}
-@media(max-width:620px){.match-row{grid-template-columns:repeat(3,1fr);padding:12px}}
-
 /* прогресс до следующего уровня */
 .elo-progress{margin-top:12px}
 .elo-track{height:6px;background:#2c3032;overflow:hidden}
@@ -49,4 +42,4 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--orange2);outline-of
 .chart-panel{padding:16px;border:1px solid var(--line);background:var(--panel)}
 .chart-panel svg{display:block;width:100%;height:auto}
 .chart-panel text{fill:#989e9f;font:11px var(--mono)}
-.match-row[hidden],.match-more[hidden]{display:none}.match-more{margin-top:14px;background:none;cursor:pointer}
+.match-more[hidden]{display:none}.match-more{margin-top:14px;background:none;cursor:pointer}
