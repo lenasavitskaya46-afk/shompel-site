@@ -148,7 +148,7 @@ fetch('faceit.json', { cache: 'no-cache' })
       data.matches.slice(0, 5).forEach(m => {
         const square = document.createElement('i');
         square.className = m.win ? 'win' : 'loss';
-        square.textContent = m.win ? 'В' : 'П';
+        square.textContent = m.win ? 'W' : 'L';
         square.title = (m.win ? 'Победа' : 'Поражение') + ' · ' + m.map + ' · ' + (m.score ?? '');
         form.querySelector('.form-squares').appendChild(square);
       });
@@ -156,7 +156,7 @@ fetch('faceit.json', { cache: 'no-cache' })
       let streak = data.matches.findIndex(m => m.win !== first);
       if (streak < 0) streak = data.matches.length;
       const label = form.querySelector('b');
-      label.textContent = `СЕРИЯ: ${streak}${first ? 'В' : 'П'}`;
+      label.textContent = `СЕРИЯ: ${streak}${first ? 'W' : 'L'}`;
       label.className = first ? 'win' : 'loss';
       form.hidden = false;
     }
