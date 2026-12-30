@@ -73,6 +73,20 @@ fetch('faceit.json', { cache: 'no-cache' })
       el.dataset.fresh = '1';
       el.textContent = values[el.dataset.faceit];
     });
+    // полоска до следующего уровня: нижние границы уровней FACEIT CS2
+    const floors = [100, 501, 751, 901, 1051, 1201, 1351, 1531, 1751, 2001];
+    const progress = document.querySelector('.elo-progress');
+    if (progress) {
+      const from = floors[data.level - 1];
+      const next = floors[data.level];
+      const share = next ? Math.min(Math.max((data.elo - from) / (next - from), 0), 1) : 1;
+      const [left, middle, right] = progress.querySelector('.elo-scale').children;
+      progress.querySelector('i').style.width = share * 100 + '%';
+      left.textContent = from;
+      middle.textContent = next ? `ДО ${data.level + 1} LVL: ${Math.max(next - data.elo, 0)} ELO` : 'МАКСИМАЛЬНЫЙ УРОВЕНЬ';
+      right.textContent = next || '';
+      progress.hidden = false;
+    }
     const section = document.getElementById('faceit-matches');
     if (!section || !data.matches.length) return;
     const list = section.querySelector('.match-list');

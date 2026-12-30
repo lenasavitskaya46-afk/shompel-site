@@ -18,3 +18,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--orange2);outline-of
 .match-row.win{border-left-color:var(--orange)}.match-row.win span:first-child{color:var(--orange2)}
 .match-row:hover{border-color:#86452b}
 @media(max-width:620px){.match-row{grid-template-columns:repeat(3,1fr);padding:12px}}
+
+/* прогресс до следующего уровня */
+.elo-progress{margin-top:12px}
+.elo-track{height:6px;background:#2c3032;overflow:hidden}
+.elo-track i{display:block;height:100%;background:var(--orange);transform-origin:left;animation:grow 1s ease both}
+.elo-scale{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font:8px var(--mono);color:#858b8c;letter-spacing:.06em}
+.elo-scale b{color:var(--orange2)}
