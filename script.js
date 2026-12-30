@@ -87,6 +87,24 @@ fetch('faceit.json', { cache: 'no-cache' })
       right.textContent = next || '';
       progress.hidden = false;
     }
+    // форма за 5 игр: слева самый свежий матч
+    const form = document.querySelector('.form-row');
+    if (form && data.matches.length) {
+      data.matches.slice(0, 5).forEach(m => {
+        const square = document.createElement('i');
+        square.className = m.win ? 'win' : 'loss';
+        square.textContent = m.win ? 'В' : 'П';
+        square.title = (m.win ? 'Победа' : 'Поражение') + ' · ' + m.map + ' · ' + (m.score ?? '');
+        form.querySelector('.form-squares').appendChild(square);
+      });
+      const first = data.matches[0].win;
+      let streak = data.matches.findIndex(m => m.win !== first);
+      if (streak < 0) streak = data.matches.length;
+      const label = form.querySelector('b');
+      label.textContent = `СЕРИЯ: ${streak}${first ? 'В' : 'П'}`;
+      label.className = first ? 'win' : 'loss';
+      form.hidden = false;
+    }
     const section = document.getElementById('faceit-matches');
     if (!section || !data.matches.length) return;
     const list = section.querySelector('.match-list');

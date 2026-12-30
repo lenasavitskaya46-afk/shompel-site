@@ -25,3 +25,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--orange2);outline-of
 .elo-track i{display:block;height:100%;background:var(--orange);transform-origin:left;animation:grow 1s ease both}
 .elo-scale{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font:8px var(--mono);color:#858b8c;letter-spacing:.06em}
 .elo-scale b{color:var(--orange2)}
+
+/* форма за 5 игр */
+.form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font:9px var(--mono);color:#989e9f}
+.form-row[hidden]{display:none}
+.form-squares{display:flex;gap:4px}
+.form-squares i{width:20px;height:20px;display:grid;place-items:center;border-radius:3px;font-style:normal;font-weight:700;color:#0f1411}
+.form-squares .win{background:#3fbf6a}.form-squares .loss{background:#e5484d}
+.form-row b.win{color:#3fbf6a}.form-row b.loss{color:#e5484d}
