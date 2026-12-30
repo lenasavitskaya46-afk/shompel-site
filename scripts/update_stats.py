@@ -18,17 +18,20 @@ LEETIFY = "https://api-public.cs-prod.leetify.com/v3/profile"
 # прошлая опубликованная версия: из неё берётся накопленная история Elo
 PUBLISHED = "https://shompel.ru/faceit.json"
 
-# Elo после матчей 11–16.12 со страницы FACEIT: (карта, убийства, смерти, ассисты) -> Elo
+# Elo после матчей 11–16.12 со страницы FACEIT: (карта, убийства, смерти) -> Elo
+# (ассисты в API и на сайте FACEIT расходятся, поэтому по ним не сверяем)
 SEED = {
-    ("mirage", 14, 10, 5): 1509,
-    ("dust2", 8, 13, 5): 1481,
-    ("mirage", 6, 15, 4): 1452,
-    ("ancient", 21, 9, 4): 1481,
-    ("dust2", 18, 18, 10): 1458,
-    ("ancient", 21, 21, 5): 1434,
-    ("nuke", 18, 9, 2): 1462,
-    ("mirage", 15, 14, 4): 1439,
+    ("mirage", 14, 10): 1509,
+    ("dust2", 8, 13): 1481,
+    ("mirage", 6, 15): 1452,
+    ("ancient", 21, 9): 1481,
+    ("dust2", 18, 18): 1458,
+    ("ancient", 21, 21): 1434,
+    ("nuke", 18, 9): 1462,
+    ("mirage", 15, 14): 1439,
 }
+# все матчи из SEED сыграны раньше этой отметки (мс)
+SEED_BEFORE = 1797500000000
 
 
 def get(url, headers):
@@ -80,10 +83,12 @@ def published():
 def update_history(history, matches, elo):
     """Дополняет историю Elo. matches идут от новых к старым."""
     points = {point["id"]: point for point in history}
+    used = set()
     for m in matches:
-        seed = SEED.get((m["map"].lower(), m["kills"], m["deaths"], m["assists"]))
-        if seed and m["id"] not in points:
-            points[m["id"]] = {"id": m["id"], "elo": seed, "t": m["finished"]}
+        key = (m["map"].lower(), m["kills"], m["deaths"])
+        if key in SEED and key not in used and (m["finished"] or 0) < SEED_BEFORE:
+            used.add(key)
+            points.setdefault(m["id"], {"id": m["id"], "elo": SEED[key], "t": m["finished"]})
     result = sorted(points.values(), key=lambda p: p["t"] or 0)
     latest = matches[0] if matches else None
     # новый матч записываем, только когда FACEIT уже пересчитал Elo
