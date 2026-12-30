@@ -49,3 +49,4 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--orange2);outline-of
 .chart-panel{padding:16px;border:1px solid var(--line);background:var(--panel)}
 .chart-panel svg{display:block;width:100%;height:auto}
 .chart-panel text{fill:#989e9f;font:11px var(--mono)}
+.match-row[hidden],.match-more[hidden]{display:none}.match-more{margin-top:14px;background:none;cursor:pointer}

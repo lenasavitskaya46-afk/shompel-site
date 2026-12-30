@@ -109,9 +109,10 @@ fetch('faceit.json', { cache: 'no-cache' })
     if (!section || !data.matches.length) return;
     const list = section.querySelector('.match-list');
     const show = value => value ?? '—';
-    data.matches.slice(0, 10).forEach(m => {
+    data.matches.forEach((m, index) => {
       const row = document.createElement('a');
       row.className = 'match-row ' + (m.win ? 'win' : 'loss');
+      row.hidden = index >= 10;
       row.href = 'https://www.faceit.com/ru/cs2/room/' + encodeURIComponent(m.id);
       row.target = '_blank';
       row.rel = 'noopener noreferrer';
@@ -120,6 +121,20 @@ fetch('faceit.json', { cache: 'no-cache' })
         .forEach(text => row.appendChild(document.createElement('span')).textContent = text);
       list.appendChild(row);
     });
+    // сначала 10 матчей, кнопка раскрывает ещё по 10 и сворачивает обратно
+    const more = section.querySelector('.match-more');
+    let shown = 10;
+    const update = () => {
+      [...list.children].forEach((row, index) => { row.hidden = index >= shown; });
+      more.textContent = shown < data.matches.length ? 'ПОКАЗАТЬ ЕЩЁ 10' : 'СВЕРНУТЬ';
+    };
+    more.hidden = data.matches.length <= 10;
+    more.addEventListener('click', () => {
+      if (shown < data.matches.length) shown += 10;
+      else { shown = 10; section.scrollIntoView(); }
+      update();
+    });
+    update();
     section.hidden = false;
   })
   .catch(() => {});
