@@ -91,7 +91,7 @@ function fillMatches(section, data, count) {
     // свой счёт слева: при победе больший, при поражении меньший
     const rounds = String(m.score || '').split('/').map(Number).sort((a, b) => m.win ? b - a : a - b);
     const result = add(row, 'td', undefined, m.win ? 'good' : 'bad');
-    add(result, 'span', m.win ? 'В' : 'П', 'badge ' + (m.win ? 'good' : 'bad'));
+    add(result, 'span', m.win ? 'W' : 'L', 'badge ' + (m.win ? 'good' : 'bad'));
     const link = add(result, 'a', rounds.length === 2 ? rounds.join(' : ') : '—');
     link.href = 'https://www.faceit.com/ru/cs2/room/' + encodeURIComponent(m.id);
     link.target = '_blank';
