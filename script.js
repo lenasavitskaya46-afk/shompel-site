@@ -63,3 +63,31 @@ fetch('leetify.json')
     });
   })
   .catch(() => {});
+
+fetch('faceit.json', { cache: 'no-cache' })
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(data => {
+    const updated = 'Обновлено ' + new Date(data.updated).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const values = { level: data.level, elo: data.elo, updated };
+    document.querySelectorAll('[data-faceit]').forEach(el => {
+      el.dataset.fresh = '1';
+      el.textContent = values[el.dataset.faceit];
+    });
+    const section = document.getElementById('faceit-matches');
+    if (!section || !data.matches.length) return;
+    const list = section.querySelector('.match-list');
+    const show = value => value ?? '—';
+    data.matches.forEach(m => {
+      const row = document.createElement('a');
+      row.className = 'match-row ' + (m.win ? 'win' : 'loss');
+      row.href = 'https://www.faceit.com/ru/cs2/room/' + encodeURIComponent(m.id);
+      row.target = '_blank';
+      row.rel = 'noopener noreferrer';
+      const date = m.finished ? new Date(m.finished).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) : '—';
+      [m.win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ', m.map, show(m.score), [m.kills, m.deaths, m.assists].map(show).join(' / '), 'K/D ' + show(m.kd), date]
+        .forEach(text => row.appendChild(document.createElement('span')).textContent = text);
+      list.appendChild(row);
+    });
+    section.hidden = false;
+  })
+  .catch(() => {});
