@@ -109,7 +109,7 @@ fetch('faceit.json', { cache: 'no-cache' })
     if (!section || !data.matches.length) return;
     const list = section.querySelector('.match-list');
     const show = value => value ?? '—';
-    data.matches.forEach(m => {
+    data.matches.slice(0, 10).forEach(m => {
       const row = document.createElement('a');
       row.className = 'match-row ' + (m.win ? 'win' : 'loss');
       row.href = 'https://www.faceit.com/ru/cs2/room/' + encodeURIComponent(m.id);

@@ -33,3 +33,19 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--orange2);outline-of
 .form-squares i{width:20px;height:20px;display:grid;place-items:center;border-radius:3px;font-style:normal;font-weight:700;color:#0f1411}
 .form-squares .win{background:#3fbf6a}.form-squares .loss{background:#e5484d}
 .form-row b.win{color:#3fbf6a}.form-row b.loss{color:#e5484d}
+
+/* страница FACEIT: таблицы и график */
+.table-wrap{overflow-x:auto}
+.f-table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.f-table th{padding:6px 12px;text-align:left;color:#989e9f;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.f-table td{padding:11px 12px;background:var(--panel);border-block:1px solid var(--line)}
+.f-table tbody tr.win td:first-child{border-left:3px solid #3fbf6a}
+.f-table tbody tr.loss td:first-child{border-left:3px solid #e5484d}
+.f-table a:hover{text-decoration:underline}
+.f-table .good{color:#3fbf6a}.f-table .bad{color:#e5484d}
+.f-table .badge{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:3px;font:700 10px var(--mono);color:#0f1411}
+.f-table .badge.good{background:#3fbf6a}.f-table .badge.bad{background:#e5484d}
+.f-table .delta{margin-left:8px}
+.chart-panel{padding:16px;border:1px solid var(--line);background:var(--panel)}
+.chart-panel svg{display:block;width:100%;height:auto}
+.chart-panel text{fill:#989e9f;font:11px var(--mono)}
